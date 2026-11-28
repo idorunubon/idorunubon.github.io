@@ -14,7 +14,7 @@
 
 const fs = require('fs');
 
-const THAIRUN_URL = 'https://api.race.thai.run/graphql?query=%7BlistEvents%28limit%3A200%2Csort%3ASTARTDATE_DESC%29%7Bslug%20name%7Bth%7D%20startDate%20isRegOpen%20provinces%20races%7Bdistance%7D%7D%7D';
+const THAIRUN_URL = 'https://api.race.thai.run/graphql?query=%7BlistEvents%28limit%3A200%2Csort%3ASTARTDATE_DESC%29%7Bslug%20name%7Bth%7D%20startDate%20isRegOpen%20isVirtual%20provinces%20races%7Bdistance%7D%7D%7D';
 
 // แปลงจังหวัด (อังกฤษ -> ไทย) + สถานที่ต่างประเทศติดป้ายประเทศ
 const PROV = {
@@ -184,16 +184,18 @@ async function fetchThaiRun(){
         const dt = thDate(e.startDate);
         const dist = [...new Set((e.races||[]).map(r=>r.distance).filter(n=>typeof n==='number' && n>0))].sort((a,b)=>a-b);
         const place = (e.provinces||[]).map(p=>PROV[p]||p).join(' / ');
+        // งานที่ผู้จัดยังไม่กรอกจังหวัด และระยะเป็นชุดตั้งต้นของระบบ (5/10/21/42.195) = ยังไม่ยืนยันระยะ ไม่โชว์
+        const tmpl = !(e.provinces||[]).length && dist.join(',') === '5,10,21,42.195';
         return fixPlace({
           n: name,
           place: place,
-          type: typeOf(name, dist),
+          type: e.isVirtual ? 'virtual' : typeOf(name, dist),
           d: dt.d, mo: dt.mo, y: dt.y,
           multi: false,
           reg: !!e.isRegOpen,
-          link: 'https://race.thai.run/event/' + e.slug,
+          link: 'https://race.thai.run/' + e.slug,   // หมายเหตุ: รูปแบบ /event/<slug> เปิดไม่ได้ (ตรวจ 19 พ.ย. 2026)
           src: 'thai.run',
-          ...(dist.length ? { dist } : {})
+          ...((dist.length && !tmpl) ? { dist } : {})
         });
       });
   }catch(err){
@@ -225,7 +227,23 @@ const ENRICH = {
   'U-TAPAO RUN 2026 The Runway Adventure': { place:'ระยอง' },
   'Songkhla Marathon 2026': { multi:true },
   // แหล่ง: onebangkok.com + Bangkok Post (ประกาศทางการ One Bangkok Park ถ.พระราม 4) ตรวจ 6 ก.ย. 2026
-  'ซานริโอ คาแรคเตอร์ ฮาล์ฟ มาราธอน': { place:'One Bangkok Park กรุงเทพมหานคร' }
+  'ซานริโอ คาแรคเตอร์ ฮาล์ฟ มาราธอน': { place:'One Bangkok Park กรุงเทพมหานคร' },
+  // --- เพิ่ม 19 พ.ย. 2026 ---
+  // แหล่ง: หน้างานบน race.thai.run (ผู้จัด EFG Laos ระบุเส้นทางในเวียงจันทน์) ตรวจ 19 พ.ย. 2026
+  'Vientiane International Marathon 2026': { place:'เวียงจันทน์ ลาว (ต่างประเทศ)' },
+  // แหล่ง: หน้างานบน race.thai.run (ผู้จัด Pulse Active ระบุปล่อยตัว-เข้าเส้นชัยหน้า Independence Palace) ตรวจ 19 พ.ย. 2026
+  'HCMC MARATHON 2027': { place:'โฮจิมินห์ เวียดนาม (ต่างประเทศ)' },
+  // แหล่ง: หน้างานบน race.thai.run (ผู้จัดระบุ "สถานที่: มหาวิทยาลัยมหิดล ศาลายา") ตรวจ 19 พ.ย. 2026
+  'RUN FOR FUN รัน ฟ.ฟัน': { place:'ม.มหิดล ศาลายา นครปฐม' },
+  // แหล่ง: ข่าวแจก AWC/กทม./Generali (kaohoon.com, naewna.com) เริ่ม-เข้าเส้นชัยที่เอ็มไพร์ สาทร ระยะ 42.195/21/10/5 ตรวจ 19 พ.ย. 2026
+  'GIVE GREEN CBD BANGKOK MARATHON 2027': { place:'เอ็มไพร์ สาทร กรุงเทพมหานคร', dist:[5,10,21,42.195] },
+  // แหล่ง: ผู้จัดในระบบ race.thai.run = สมาคมกีฬาแห่งจังหวัดเชียงราย (ยืนยันระดับจังหวัด ยังไม่ทราบจุดปล่อยตัว) ตรวจ 19 พ.ย. 2026
+  'Nakhon Chiangrai Run 2027': { place:'เชียงราย' },
+  // แหล่ง: ผู้จัดในระบบ race.thai.run = Korat Dog Community (ยืนยันระดับจังหวัด ยังไม่ทราบสนาม) ตรวจ 19 พ.ย. 2026
+  'Korat Dog Run 2027': { place:'นครราชสีมา' }
+  // ยังยืนยันสถานที่ไม่ได้ (ตรวจ 19 พ.ย. 2026 หน้างานยังไม่มีรายละเอียด) จึงไม่เติม ห้ามเดา:
+  // Thaioil Charity Run 2026, Amazon Run 2026, Haier Run 2027, RUNJUAN RUNZING, Ram Hero Run 2027,
+  // DINO RUN 5, Feel Fun Run Meet
   // หมายเหตุ: Mekong Half Marathon 2026 — แพลตฟอร์มรวมงานระบุเวียงจันทน์ ลาว แต่ยังไม่พบประกาศ
   // จากผู้จัดโดยตรง (ตรวจ 6 ก.ย. 2026) จึงยังไม่เติมสถานที่ ห้ามเดา
 };
