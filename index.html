@@ -108,7 +108,7 @@
   .empty{text-align:center;color:var(--muted);padding:40px;grid-column:1/-1}
   .chip.clear{border-color:var(--orange);color:var(--orange)}
   .morewrap{text-align:center;margin-top:26px}
-  .morewrap .btn{background:#fff;color:var(--navy);border:1.5px solid var(--line)}
+  .morewrap .btn{background:#fff;color:var(--navy);border:1.5px solid var(--line);font-family:inherit}
   .morewrap .btn:hover{border-color:var(--orange);color:var(--orange);background:#fff}
   #totop{position:fixed;right:18px;bottom:18px;width:46px;height:46px;border-radius:50%;background:var(--navy);color:#fff;border:none;cursor:pointer;font-size:1.15rem;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:.2s;z-index:60}
   #totop.show{opacity:.92;pointer-events:auto}
@@ -223,6 +223,7 @@
     <p>สรุปข่าว เทรนด์ และเกร็ดความรู้แบบลูกทุ่ง อ่านง่าย ใช้ได้จริง โดยทีมแอดมินไอดูรัน</p>
   </div>
   <div class="blog-grid" id="blog-grid"></div>
+  <div class="morewrap" id="blog-morewrap" hidden><button class="btn" type="button" id="blog-morebtn"></button></div>
 </div></section>
 <section id="about" class="about"><div class="wrap about-grid">
   <div>
@@ -430,8 +431,14 @@ fetch('events.json?t='+Date.now()).then(r=>r.json()).then(data=>{
 fetch("posts.json?t="+Date.now()).then(r=>r.json()).then(d=>{
  const ACC={orange:"linear-gradient(135deg,#F25C2A,#ffb38a)",navy:"linear-gradient(135deg,#16335B,#3a5a8a)",purple:"linear-gradient(135deg,#6b46c1,#a37fe0)"};
  const g=document.getElementById("blog-grid"); if(!g) return;
- const posts=(d.posts||[]).slice(0,6);
- g.innerHTML=posts.map(p=>"<a class=\"post\" style=\"display:block\" href=\""+p.file+"\"><div class=\"ph\" style=\"background:"+(ACC[p.accent]||ACC.orange)+"\">"+p.title+"</div><div class=\"body\"><div class=\"cat\">"+p.cat+"</div><h3>"+p.title+"</h3><p>"+p.excerpt+"</p></div></a>").join("");
+ const FIRST=6, all=d.posts||[];
+ const draw=n=>{g.innerHTML=all.slice(0,n).map(p=>"<a class=\"post\" style=\"display:block\" href=\""+p.file+"\"><div class=\"ph\" style=\"background:"+(ACC[p.accent]||ACC.orange)+"\">"+p.title+"</div><div class=\"body\"><div class=\"cat\">"+p.cat+"</div><h3>"+p.title+"</h3><p>"+p.excerpt+"</p></div></a>").join("");};
+ draw(FIRST);
+ const w=document.getElementById("blog-morewrap"), b=document.getElementById("blog-morebtn");
+ if(all.length>FIRST){
+  b.textContent="ดูบทความเพิ่มอีก "+(all.length-FIRST)+" เรื่อง"; w.hidden=false;
+  b.addEventListener("click",()=>{draw(all.length); w.hidden=true; g.children[FIRST].focus({preventScroll:true});});
+ }
 }).catch(function(){});
 </script>
 </body>
