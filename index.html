@@ -39,6 +39,7 @@
   .nav-links{display:flex;gap:24px;align-items:center;font-weight:500}
   .nav-links a{color:var(--navy);opacity:.85;font-size:.95rem}
   .nav-links a:hover{opacity:1;color:var(--orange)}
+  .nav-links a.btn,.nav-links a.btn:hover{color:#fff;opacity:1}
   .btn{display:inline-flex;align-items:center;gap:8px;background:var(--orange);color:#fff;font-weight:600;padding:10px 18px;border-radius:30px;font-size:.95rem;border:none;cursor:pointer;transition:.15s}
   .btn:hover{background:var(--orange-dark);transform:translateY(-1px)}
   .btn.ghost{background:transparent;color:#fff;border:1.5px solid #fff}
@@ -75,7 +76,7 @@
   .chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
   select.mon,.search{background:#fff;border:1.5px solid var(--line);border-radius:22px;padding:9px 16px;font-family:inherit;font-size:.92rem;color:var(--navy);outline:none;cursor:pointer}
   .search{flex:1;min-width:200px;display:flex;align-items:center;gap:8px;cursor:text}
-  .search input{border:none;outline:none;flex:1;font-family:inherit;font-size:.92rem;background:transparent}
+  .search input{border:none;outline:none;flex:1;min-width:0;font-family:inherit;font-size:.92rem;background:transparent}
   .count{color:var(--muted);font-size:.9rem;margin:6px 0 18px}
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:15px}
   .card{background:#fff;border:1px solid var(--line);border-radius:15px;padding:16px 18px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:9px;transition:.15s}
